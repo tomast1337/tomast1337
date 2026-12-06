@@ -8,13 +8,9 @@ Software engineer · Rio de Janeiro
 
 </div>
 
-<table border="none" width="100%">
-  <tr>
-    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/stats.svg" width="100%" alt="Stats and contribution calendar" /></td>
-    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/languages.svg" width="100%" alt="Commits by language" /></td>
-    <td width="33%" valign="top"><img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/hours.svg" width="100%" alt="Commits by hour" /></td>
-  </tr>
-</table>
+<img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/stats.svg" width="100%" alt="Stats and contribution calendar" />
+<img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/languages.svg" width="100%" alt="Commits by language" />
+<img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/hours.svg" width="100%" alt="Commits by hour" />
 
 <img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/albums.jpg" width="100%" alt="Top albums of the last month, from Last.fm" />
 

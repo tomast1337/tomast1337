@@ -39,6 +39,11 @@ jobs:
                   # The albums collage: skipped unless both are set
                   LASTFM_USER: ${{ vars.LASTFM_USER }}
                   LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+            - name: Keep the last albums collage if Last.fm failed
+              run: |
+                  [ -f out/albums.jpg ] && exit 0
+                  git fetch -q --depth=1 origin telemetry
+                  git show FETCH_HEAD:albums.jpg > albums.tmp && mv albums.tmp out/albums.jpg || echo 'no previous albums.jpg'
             - name: Publish to the telemetry branch
               working-directory: telemetry/out
               env:

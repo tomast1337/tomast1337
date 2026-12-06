@@ -35,7 +35,8 @@ async function record(fixture: string | undefined): Promise<Telemetry> {
     if (!token) throw new Error('GH_TOKEN is not set (or pass --fixture)');
     const t = await collect(process.env.GH_LOGIN || 'tomast1337', token, process.env.TELEMETRY_TZ || 'UTC');
     const { LASTFM_USER: user, LASTFM_API_KEY: key } = process.env;
-    if (user && key) t.music = await topAlbums(user, key, PERIOD, GRID.cols * GRID.rows);
+    // A Last.fm failure must not hold back the cards: CI keeps the last collage instead
+    if (user && key) t.music = await topAlbums(user, key, PERIOD, GRID.cols * GRID.rows).catch((e) => void console.warn(`albums skipped: ${e.message}`));
     return t;
 }
 

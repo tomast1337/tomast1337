@@ -5,6 +5,7 @@
     "scripts": {
         "render": "bun src/main.ts",
         "preview": "bun src/main.ts --fixture fixture.json --out preview",
+        "spotify-auth": "bun src/spotify-auth.ts",
         "check": "tsc --noEmit -p ."
     },
     "dependencies": {

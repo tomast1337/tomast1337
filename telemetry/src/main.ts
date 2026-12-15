@@ -4,8 +4,8 @@
 //   GH_LOGIN      whose telemetry (default: tomast1337)
 //   GH_TOKEN      a token that may read it
 //   TELEMETRY_TZ  IANA time zone for the hours card (default: UTC)
-// and, when both are set, the albums collage from Last.fm:
-//   LASTFM_USER, LASTFM_API_KEY
+// and, when all are set, the albums collage from Spotify:
+//   SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN
 // Writes one SVG per card, albums.jpg, and the record itself as telemetry.json.
 
 import { mkdir } from 'node:fs/promises';
@@ -14,7 +14,7 @@ import { cssColor } from '@glyph-engine/core';
 import { cards, COLS, ROWS, THEME } from './cards';
 import { collage } from './collage';
 import { collect } from './github';
-import { topAlbums } from './lastfm';
+import { topAlbums } from './spotify';
 import { renderOnce, type Cell } from './headless';
 import type { Telemetry } from './model';
 import { frameToSvg, type Look } from './svg';
@@ -26,7 +26,7 @@ const CELL: Cell = {
     fontFamily: "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace",
 };
 const GRID = { cols: 6, rows: 2 }; // the albums collage
-const PERIOD = '1month';
+const PERIOD = 'short_term'; // about the last 4 weeks
 const LOOK: Look = { cell: CELL, fg: cssColor(THEME.fg), bg: cssColor(THEME.bg), radius: 6 };
 
 async function record(fixture: string | undefined): Promise<Telemetry> {
@@ -34,9 +34,10 @@ async function record(fixture: string | undefined): Promise<Telemetry> {
     const token = process.env.GH_TOKEN;
     if (!token) throw new Error('GH_TOKEN is not set (or pass --fixture)');
     const t = await collect(process.env.GH_LOGIN || 'tomast1337', token, process.env.TELEMETRY_TZ || 'UTC');
-    const { LASTFM_USER: user, LASTFM_API_KEY: key } = process.env;
-    // A Last.fm failure must not hold back the cards: CI keeps the last collage instead
-    if (user && key) t.music = await topAlbums(user, key, PERIOD, GRID.cols * GRID.rows).catch((e) => void console.warn(`albums skipped: ${e.message}`));
+    const { SPOTIFY_CLIENT_ID: clientId, SPOTIFY_CLIENT_SECRET: clientSecret, SPOTIFY_REFRESH_TOKEN: refreshToken } = process.env;
+    // A Spotify failure must not hold back the cards: CI keeps the last collage instead
+    if (clientId && clientSecret && refreshToken)
+        t.music = await topAlbums({ clientId, clientSecret, refreshToken }, PERIOD, GRID.cols * GRID.rows).catch((e) => void console.warn(`albums skipped: ${e.message}`));
     return t;
 }
 

@@ -28,6 +28,7 @@ jobs:
             - uses: oven-sh/setup-bun@v2
             - run: bun install --frozen-lockfile
             - run: bun run check
+            - run: bun test
             - name: Render
               run: bun src/main.ts --out out
               env:
@@ -36,10 +37,11 @@ jobs:
                   # private contributions; without it, public ones only.
                   GH_TOKEN: ${{ secrets.TELEMETRY_TOKEN || github.token }}
                   TELEMETRY_TZ: America/Sao_Paulo
-                  # The albums collage: skipped unless both are set
-                  LASTFM_USER: ${{ vars.LASTFM_USER }}
-                  LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-            - name: Keep the last albums collage if Last.fm failed
+                  # The albums collage: skipped unless all three are set
+                  SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+                  SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+                  SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+            - name: Keep the last albums collage if Spotify failed
               run: |
                   [ -f out/albums.jpg ] && exit 0
                   git fetch -q --depth=1 origin telemetry

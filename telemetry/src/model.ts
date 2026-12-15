@@ -27,20 +27,19 @@ export interface Telemetry {
     calendar: Day[]; // oldest first, contiguous, ends today
     languages: Language[]; // most commits first
     hours: number[]; // 24 entries: commits authored in each local hour
-    music?: Music; // absent when Last.fm is not configured
+    music?: Music; // absent when Spotify is not configured
 }
 
 export interface Music {
-    user: string; // Last.fm user name
-    period: string; // Last.fm period: 7day, 1month, 3month…
+    period: string; // Spotify time_range: short_term, medium_term, long_term
     albums: Album[]; // most played first
 }
 
 export interface Album {
     name: string;
     artist: string;
-    plays: number;
-    image: string | null; // cover URL, the largest Last.fm has
+    plays: number; // its tracks among the top tracks
+    image: string | null; // cover URL, the largest Spotify has
 }
 
 // -- derived values: pure functions of the record ------------------------------

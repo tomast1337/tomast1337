@@ -255,4 +255,28 @@ export function musicCard(t: Telemetry, covers: readonly string[], cell: { width
     };
 }
 
-export const cards = (t: Telemetry): Card[] => [statsCard(t), languagesCard(t), hoursCard(t)];
+// -- 0. header: name and tagline, the readme's title ------------------------------
+
+const NAME = 'Nicolas Vyčas Nery';
+const TAGLINE = 'Software engineer · Rio de Janeiro';
+
+export function headerCard(t: Telemetry): Card {
+    const rows = 4;
+    const centre = (s: string) => Math.floor((COLS - s.length) / 2);
+    return {
+        name: 'header',
+        title: `${NAME}, ${TAGLINE}`,
+        rows,
+        program: {
+            settings,
+            main() {},
+            post(_c, _k, buf: Buffer) {
+                frame(buf, `~/${t.login}`, `github.com/${t.login}`, rows);
+                write(buf, centre(NAME), 1, NAME, THEME.accent, true, rows);
+                write(buf, centre(TAGLINE), 2, TAGLINE, THEME.dim, false, rows);
+            },
+        },
+    };
+}
+
+export const cards = (t: Telemetry): Card[] => [headerCard(t), statsCard(t), languagesCard(t), hoursCard(t)];

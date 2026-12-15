@@ -1,8 +1,6 @@
 <div align="center">
 
-### Nicolas Vyčas Nery
-
-Software engineer · Rio de Janeiro
+<img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/header.svg" width="100%" alt="Nicolas Vyčas Nery, software engineer in Rio de Janeiro" />
 
 [LinkedIn](https://www.linkedin.com/in/nicolas-vycas/) · [X](https://twitter.com/NicolasVycas)
 

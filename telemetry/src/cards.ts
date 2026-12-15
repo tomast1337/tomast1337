@@ -97,12 +97,12 @@ export function statsCard(t: Telemetry): Card {
                 out.background = bottom === undefined ? THEME.bg : THEME.heat[bottom]!;
             },
             post(_c, _k, buf: Buffer) {
-                frame(buf, t.login, `updated ${t.generatedAt.slice(0, 10)}`);
+                frame(buf, '~/.git/stats', `updated ${t.generatedAt.slice(0, 10)}`);
                 columns.forEach((col, i) =>
                     col.forEach(([label, value], j) => {
-                        const x = 3 + 16 * i;
+                        const x = 3 + 17 * i;
                         write(buf, x, 3 + j, label!, THEME.dim);
-                        write(buf, x + label!.length, 3 + j, pad('', value!, 14 - label!.length), THEME.fg, true);
+                        write(buf, x + label!.length, 3 + j, pad('', value!, 15 - label!.length), THEME.fg, true);
                     }),
                 );
                 write(buf, x0, 6, 'last 12 months', THEME.dim);
@@ -151,7 +151,7 @@ export function languagesCard(t: Telemetry): Card {
                 }
             },
             post(_c, _k, buf: Buffer) {
-                frame(buf, 'languages', 'by commits, log scale · last 12 months');
+                frame(buf, '~/.local/share/languages', 'by commits, log scale · last 12 months');
                 shown.forEach((l, j) => {
                     const [x, y] = [3 + cw * Math.floor(j / PER), y0 + (j % PER)];
                     const name = l.name.length > 12 ? l.name.slice(0, 11) + '…' : l.name;
@@ -194,7 +194,7 @@ export function hoursCard(t: Telemetry): Card {
                 }
             },
             post(_c, _k, buf: Buffer) {
-                frame(buf, 'commits by hour', `peak ${hh(peak)}:00 · ${t.timeZone}`);
+                frame(buf, '~/.cache/hours', `peak ${hh(peak)}:00 · ${t.timeZone}`);
                 for (let h = 0; h < 24; h += 3) write(buf, x0 + STEP * h, base + 1, hh(h), THEME.dim);
             },
         },
@@ -239,7 +239,7 @@ export function musicCard(t: Telemetry, covers: readonly string[], cell: { width
             settings,
             main() {},
             post(_c, _k, buf: Buffer) {
-                frame(buf, 'music', 'top albums, from top tracks · spotify', MUSIC_ROWS);
+                frame(buf, '~/.config/spotify', 'top albums, from top tracks · spotify', MUSIC_ROWS);
                 columns.forEach(([label, albums], j) => {
                     const x = 4 + (colW + 2) * j;
                     write(buf, x, ty, label, THEME.accent, true, MUSIC_ROWS);
@@ -271,7 +271,7 @@ export function headerCard(t: Telemetry): Card {
             settings,
             main() {},
             post(_c, _k, buf: Buffer) {
-                frame(buf, `~/${t.login}`, `github.com/${t.login}`, rows);
+                frame(buf, '~/.profile', `github.com/${t.login}`, rows);
                 write(buf, centre(NAME), 1, NAME, THEME.accent, true, rows);
                 write(buf, centre(TAGLINE), 2, TAGLINE, THEME.dim, false, rows);
             },

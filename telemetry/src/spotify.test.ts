@@ -19,6 +19,6 @@ test('no images gives a null cover', () => {
 test('album lines are cut to width', () => {
     const a = { name: 'Noita', artist: 'Korpiklaani', plays: 1, image: null };
     expect(albumLine(a, 31)).toEqual(['Noita', ' · Korpiklaani']);
-    expect(albumLine(a, 12)).toEqual(['Noita', ' · Korp…']);
+    expect(albumLine(a, 12)).toEqual(['Noita', ' · Kor…']);
     expect(albumLine({ ...a, name: 'x'.repeat(40) }, 31)[0]).toHaveLength(31);
 });

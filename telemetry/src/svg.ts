@@ -82,7 +82,16 @@ const rectSvg = (r: Rect) =>
 
 // -- the frame ----------------------------------------------------------------
 
-export function frameToSvg(f: Frame, look: Look, title: string): string {
+// A raster image laid over the grid, in px: the cells under it are left empty
+export interface Picture {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    href: string; // a data: URI, since an SVG shown through <img> loads nothing else
+}
+
+export function frameToSvg(f: Frame, look: Look, title: string, pictures: readonly Picture[] = []): string {
     const { width: cw, height: lh, fontSize, fontFamily } = look.cell;
     const W = f.cols * cw;
     const H = f.rows * lh;
@@ -135,6 +144,7 @@ export function frameToSvg(f: Frame, look: Look, title: string): string {
     // The card covers the whole grid: words written on the box's edges stay on it
     out.push(`<rect width="${n(W)}" height="${n(H)}" rx="${n(look.radius)}" fill="${hex(look.bg)}"/>`);
     out.push(...backgrounds.map(rectSvg), ...blocks.map(rectSvg));
+    for (const p of pictures) out.push(`<image x="${n(p.x)}" y="${n(p.y)}" width="${n(p.w)}" height="${n(p.h)}" preserveAspectRatio="xMidYMid slice" href="${p.href}"/>`);
     for (const [color, pieces] of lines) {
         out.push(`<path d="${pieces.join('')}" fill="none" stroke="${hex(color)}" stroke-width="1"/>`);
     }

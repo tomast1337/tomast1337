@@ -14,7 +14,7 @@ Software engineer · Rio de Janeiro
   <img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/hours.svg" width="100%" alt="Commits by hour" />
 </div>
 
-<img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/albums.jpg" width="100%" alt="Top albums of the last 4 weeks, from Spotify" />
+<img src="https://raw.githubusercontent.com/tomast1337/tomast1337/telemetry/music.svg" width="100%" alt="Top albums on Spotify" />
 
 <div align="center">
   <br />

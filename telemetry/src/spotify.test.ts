@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { albumLine } from './cards';
 import { albumsOf, type Track } from './spotify';
 
 const track = (id: string, width = 640): Track => ({
@@ -13,4 +14,11 @@ test('albums ranked by tracks in the list, then by best rank', () => {
 
 test('no images gives a null cover', () => {
     expect(albumsOf([{ album: { id: 'n', name: 'n', artists: [], images: [] } }], 12)[0]!.image).toBeNull();
+});
+
+test('album lines are cut to width', () => {
+    const a = { name: 'Noita', artist: 'Korpiklaani', plays: 1, image: null };
+    expect(albumLine(a, 31)).toEqual(['Noita', ' · Korpiklaani']);
+    expect(albumLine(a, 12)).toEqual(['Noita', ' · Korp…']);
+    expect(albumLine({ ...a, name: 'x'.repeat(40) }, 31)[0]).toHaveLength(31);
 });

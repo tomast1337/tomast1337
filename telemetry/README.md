@@ -8,9 +8,9 @@ model.ts    the record, and what derives from it (streaks, heat levels)
 cards.ts    record → GlyphEngine programs (main() draws the data, post() the words)
 headless.ts program → one frame, no screen
 svg.ts      frame → SVG (blocks as rects, box lines as strokes, the rest as text)
-spotify.ts  Spotify         → top albums of the last 4 weeks, from top tracks
-collage.ts  albums          → albums.jpg (real covers, 6 × 2)
-main.ts     glue: record → one SVG per card, plus the collage
+spotify.ts  Spotify         → top albums of 4 weeks, 6 months, a year, from top tracks
+collage.ts  albums          → cover images for the music card
+main.ts     glue: record → one SVG per card
 ```
 
 ```sh

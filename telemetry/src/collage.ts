@@ -1,5 +1,4 @@
-// The top albums as one image: covers in a cols × rows grid, most played first,
-// read left to right. A missing cover becomes a dark tile with the names on it.
+// Album covers for the music card. A missing cover becomes a dark tile with the names on it.
 
 import sharp from 'sharp';
 import type { Album } from './model';
@@ -31,10 +30,12 @@ async function tile(a: Album | undefined, size: number): Promise<Buffer> {
     return sharp(placeholder(a, size)).resize(size, size).png().toBuffer();
 }
 
-export async function collage(albums: readonly Album[], cols: number, rows: number, size = 300): Promise<Buffer> {
-    const tiles = await Promise.all(Array.from({ length: cols * rows }, (_, i) => tile(albums[i], size)));
-    return sharp({ create: { width: cols * size, height: rows * size, channels: 3, background: THEME.bg } })
-        .composite(tiles.map((input, i) => ({ input, left: (i % cols) * size, top: Math.floor(i / cols) * size })))
-        .jpeg({ quality: 82, mozjpeg: true })
-        .toBuffer();
+// The first n covers as JPEG data URIs, size px square
+export async function covers(albums: readonly Album[], n: number, size: number): Promise<string[]> {
+    return Promise.all(
+        Array.from({ length: n }, async (_, i) => {
+            const jpeg = await sharp(await tile(albums[i], size)).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+            return `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+        }),
+    )
 }

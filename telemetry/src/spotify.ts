@@ -2,7 +2,7 @@
 // since the Web API has no "top albums". Needs a Development Mode app whose
 // owner has Premium, and a refresh token from `bun run spotify-auth`.
 
-import type { Album, Music } from './model';
+import { PERIODS, type Album, type Music } from './model';
 
 const ACCOUNTS = 'https://accounts.spotify.com/api/token';
 const API = 'https://api.spotify.com/v1';
@@ -49,11 +49,16 @@ export function albumsOf(tracks: readonly Track[], limit: number): Album[] {
         .map(({ first: _, ...a }) => a);
 }
 
-// period: Spotify time_range, short_term ≈ 4 weeks, medium_term ≈ 6 months, long_term ≈ 1 year
-export async function topAlbums(c: Credentials, period: string, limit: number): Promise<Music> {
+// The top albums of each time range
+export async function topAlbums(c: Credentials, limit: number): Promise<Music> {
     const token = await accessToken(c);
-    const res = await fetch(`${API}/me/top/tracks?time_range=${period}&limit=50`, { headers: { Authorization: `Bearer ${token}` } });
-    const body = (await res.json()) as { items?: Track[]; error?: { message: string } };
-    if (!res.ok || !body.items) throw new Error(`Spotify ${res.status}: ${body.error?.message ?? res.statusText}`);
-    return { period, albums: albumsOf(body.items, limit) };
+    const albums = await Promise.all(
+        PERIODS.map(async (period) => {
+            const res = await fetch(`${API}/me/top/tracks?time_range=${period}&limit=50`, { headers: { Authorization: `Bearer ${token}` } });
+            const body = (await res.json()) as { items?: Track[]; error?: { message: string } };
+            if (!res.ok || !body.items) throw new Error(`Spotify ${res.status}: ${body.error?.message ?? res.statusText}`);
+            return albumsOf(body.items, limit);
+        }),
+    );
+    return Object.fromEntries(PERIODS.map((p, i) => [p, albums[i]!])) as Music;
 }

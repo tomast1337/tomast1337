@@ -3,7 +3,8 @@
 // post() draws the frame and the words on top.
 
 import { buffer as B, type Buffer, type Coord, type CellOut, type Program } from '@glyph-engine/core';
-import { levels, streaks, total, type Telemetry } from './model';
+import { levels, streaks, total, type Album, type Telemetry } from './model';
+import type { Picture } from './svg';
 
 // Wide and short: each card is a banner across the readme
 export const COLS = 110;
@@ -22,6 +23,8 @@ export interface Card {
     name: string; // file name, without extension
     title: string; // accessible name of the image
     program: Program;
+    rows?: number; // when not ROWS
+    pictures?: Picture[];
 }
 
 const settings = { backgroundColor: THEME.bg, color: THEME.fg };
@@ -31,24 +34,24 @@ const settings = { backgroundColor: THEME.bg, color: THEME.fg };
 const EIGHTHS_UP = ' ▁▂▃▄▅▆▇█';
 const EIGHTHS_RIGHT = ' ▏▎▍▌▋▊▉█';
 
-function write(buf: Buffer, x: number, y: number, text: string, color: string, bold = false) {
-    B.mergeText({ text, color, fontWeight: bold ? 'bold' : undefined }, x, y, buf, COLS, ROWS);
+function write(buf: Buffer, x: number, y: number, text: string, color: string, bold = false, rows = ROWS) {
+    B.mergeText({ text, color, fontWeight: bold ? 'bold' : undefined }, x, y, buf, COLS, rows);
 }
 
 // A rounded frame on the outer cells, a title on its top edge, a note on its bottom edge
-function frame(buf: Buffer, title: string, note: string) {
+function frame(buf: Buffer, title: string, note: string, rows = ROWS) {
     const c = { color: THEME.faint };
-    const [r, b] = [COLS - 1, ROWS - 1];
-    B.mergeRect({ char: '─', ...c }, 1, 0, COLS - 2, 1, buf, COLS, ROWS);
-    B.mergeRect({ char: '─', ...c }, 1, b, COLS - 2, 1, buf, COLS, ROWS);
-    B.mergeRect({ char: '│', ...c }, 0, 1, 1, ROWS - 2, buf, COLS, ROWS);
-    B.mergeRect({ char: '│', ...c }, r, 1, 1, ROWS - 2, buf, COLS, ROWS);
-    B.merge({ char: '╭', ...c }, 0, 0, buf, COLS, ROWS);
-    B.merge({ char: '╮', ...c }, r, 0, buf, COLS, ROWS);
-    B.merge({ char: '╰', ...c }, 0, b, buf, COLS, ROWS);
-    B.merge({ char: '╯', ...c }, r, b, buf, COLS, ROWS);
-    write(buf, 2, 0, ` ${title} `, THEME.accent, true);
-    write(buf, COLS - 3 - note.length, b, ` ${note} `, THEME.dim);
+    const [r, b] = [COLS - 1, rows - 1];
+    B.mergeRect({ char: '─', ...c }, 1, 0, COLS - 2, 1, buf, COLS, rows);
+    B.mergeRect({ char: '─', ...c }, 1, b, COLS - 2, 1, buf, COLS, rows);
+    B.mergeRect({ char: '│', ...c }, 0, 1, 1, rows - 2, buf, COLS, rows);
+    B.mergeRect({ char: '│', ...c }, r, 1, 1, rows - 2, buf, COLS, rows);
+    B.merge({ char: '╭', ...c }, 0, 0, buf, COLS, rows);
+    B.merge({ char: '╮', ...c }, r, 0, buf, COLS, rows);
+    B.merge({ char: '╰', ...c }, 0, b, buf, COLS, rows);
+    B.merge({ char: '╯', ...c }, r, b, buf, COLS, rows);
+    write(buf, 2, 0, ` ${title} `, THEME.accent, true, rows);
+    write(buf, COLS - 3 - note.length, b, ` ${note} `, THEME.dim, false, rows);
 }
 
 const fmt = (v: number) => v.toLocaleString('en-US');
@@ -193,6 +196,60 @@ export function hoursCard(t: Telemetry): Card {
             post(_c, _k, buf: Buffer) {
                 frame(buf, 'commits by hour', `peak ${hh(peak)}:00 · ${t.timeZone}`);
                 for (let h = 0; h < 24; h += 3) write(buf, x0 + STEP * h, base + 1, hh(h), THEME.dim);
+            },
+        },
+    };
+}
+
+// -- 4. music: a row of covers, then the top albums of three time ranges ----------
+
+export const COVERS = 6;
+const [CW, CH, GAP, MUSIC_ROWS] = [15, 7, 2, 17]; // cover size in cells (square at 8.4 × 18 px), gap, card height
+
+// name · artist, cut to w characters; returned as the two differently coloured parts
+export function albumLine(a: Album, w: number): [string, string] {
+    if (a.name.length >= w) return [a.name.slice(0, w - 1) + '…', ''];
+    const rest = ` · ${a.artist}`;
+    return [a.name, a.name.length + rest.length <= w ? rest : rest.slice(0, w - a.name.length - 1) + '…'];
+}
+
+// covers: data URIs of the top COVERS albums of the last 4 weeks; cell: the cell size in px
+export function musicCard(t: Telemetry, covers: readonly string[], cell: { width: number; height: number }): Card {
+    const music = t.music!;
+    const x0 = Math.floor((COLS - (COVERS * CW + (COVERS - 1) * GAP)) / 2);
+    const columns = [
+        ['last 4 weeks', music.short_term],
+        ['last 6 months', music.medium_term],
+        ['last year', music.long_term],
+    ] as const;
+    const [colW, ty] = [33, 2 + CH + 1]; // column width, header row
+
+    return {
+        name: 'music',
+        title: `${t.login}: top albums on Spotify`,
+        rows: MUSIC_ROWS,
+        pictures: covers.map((href, i) => ({
+            x: (x0 + i * (CW + GAP)) * cell.width,
+            y: 2 * cell.height,
+            w: CW * cell.width,
+            h: CH * cell.height,
+            href,
+        })),
+        program: {
+            settings,
+            main() {},
+            post(_c, _k, buf: Buffer) {
+                frame(buf, 'music', 'top albums, from top tracks · spotify', MUSIC_ROWS);
+                columns.forEach(([label, albums], j) => {
+                    const x = 4 + (colW + 2) * j;
+                    write(buf, x, ty, label, THEME.accent, true, MUSIC_ROWS);
+                    albums.slice(0, 5).forEach((a, i) => {
+                        const [name, rest] = albumLine(a, colW - 2);
+                        write(buf, x, ty + 1 + i, `${i + 1}`, THEME.dim, false, MUSIC_ROWS);
+                        write(buf, x + 2, ty + 1 + i, name, THEME.fg, false, MUSIC_ROWS);
+                        if (rest) write(buf, x + 2 + name.length, ty + 1 + i, rest, THEME.dim, false, MUSIC_ROWS);
+                    });
+                });
             },
         },
     };

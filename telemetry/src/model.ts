@@ -30,10 +30,10 @@ export interface Telemetry {
     music?: Music; // absent when Spotify is not configured
 }
 
-export interface Music {
-    period: string; // Spotify time_range: short_term, medium_term, long_term
-    albums: Album[]; // most played first
-}
+// Spotify time ranges: short_term ≈ 4 weeks, medium_term ≈ 6 months, long_term ≈ 1 year
+export const PERIODS = ['short_term', 'medium_term', 'long_term'] as const;
+export type Period = (typeof PERIODS)[number];
+export type Music = Record<Period, Album[]>; // each most played first
 
 export interface Album {
     name: string;

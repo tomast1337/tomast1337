@@ -35,7 +35,7 @@ async function record(fixture: string | undefined): Promise<Telemetry> {
     const { SPOTIFY_CLIENT_ID: clientId, SPOTIFY_CLIENT_SECRET: clientSecret, SPOTIFY_REFRESH_TOKEN: refreshToken } = process.env;
     // A Spotify failure must not hold back the cards: CI keeps the last music card instead
     if (clientId && clientSecret && refreshToken)
-        t.music = await topAlbums({ clientId, clientSecret, refreshToken }, 5).catch((e) => void console.warn(`music skipped: ${e.message}`));
+        t.music = await topAlbums({ clientId, clientSecret, refreshToken }, COVERS).catch((e) => void console.warn(`music skipped: ${e.message}`));
     return t;
 }
 
